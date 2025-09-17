@@ -35,6 +35,9 @@ class CardScanOptions {
   final int cardScannerTimeOut;
 
   final bool enableDebugLogs;
+  
+    final String? instructionText; // NEW
+
 
   ///indicates possible positions are the expected positions for the card holder name with respect to the card number
   ///defaults to [CardHolderNameScanPosition.belowCardNumber]
@@ -51,27 +54,43 @@ class CardScanOptions {
       this.enableLuhnCheck = true,
       this.enableDebugLogs = false,
       this.cardScannerTimeOut = 0,
+          this.instructionText,
       this.possibleCardHolderNamePositions = const [CardHolderNameScanPosition.belowCardNumber]});
 
-  Map<String, String> get map {
+ Map<String, String> get map {
     final List<String> possibleNamePositions = [];
-    if (possibleCardHolderNamePositions.contains(CardHolderNameScanPosition.belowCardNumber))
+    if (possibleCardHolderNamePositions
+        .contains(CardHolderNameScanPosition.belowCardNumber)) {
       possibleNamePositions.add('belowCardNumber');
-    if (possibleCardHolderNamePositions.contains(CardHolderNameScanPosition.aboveCardNumber))
+    }
+    if (possibleCardHolderNamePositions
+        .contains(CardHolderNameScanPosition.aboveCardNumber)) {
       possibleNamePositions.add('aboveCardNumber');
+    }
 
-    return {
+    // build the map first
+    final m = <String, String>{
       'scanExpiryDate': scanExpiryDate.toString(),
       'scanCardHolderName': scanCardHolderName.toString(),
       'initialScansToDrop': initialScansToDrop.toString(),
-      'validCardsToScanBeforeFinishingScan': validCardsToScanBeforeFinishingScan.toString(),
-      'cardHolderNameBlackListedWords': cardHolderNameBlackListedWords.join(","),
-      'considerPastDatesInExpiryDateScan': considerPastDatesInExpiryDateScan.toString(),
+      'validCardsToScanBeforeFinishingScan':
+          validCardsToScanBeforeFinishingScan.toString(),
+      'cardHolderNameBlackListedWords':
+          cardHolderNameBlackListedWords.join(","),
+      'considerPastDatesInExpiryDateScan':
+          considerPastDatesInExpiryDateScan.toString(),
       'maxCardHolderNameLength': maxCardHolderNameLength.toString(),
       'enableLuhnCheck': enableLuhnCheck.toString(),
       'cardScannerTimeOut': cardScannerTimeOut.toString(),
       'enableDebugLogs': enableDebugLogs.toString(),
-      'possibleCardHolderNamePositions': possibleNamePositions.join(",")
+      'possibleCardHolderNamePositions': possibleNamePositions.join(","),
     };
+
+    // include only if provided (avoids sending empty/placeholder values)
+    if (instructionText != null && instructionText!.isNotEmpty) {
+      m['instructionText'] = instructionText!;
+    }
+
+    return m;
   }
 }
